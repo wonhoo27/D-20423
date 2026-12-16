@@ -3,6 +3,8 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
 
 # 1. 데이터 불러오기
 df = pd.read_csv("alzheimers_disease_data.csv")
@@ -55,15 +57,20 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-# 8. 분할 결과 확인
+# 8. 전처리와 모델 학습 연결
+model = Pipeline(steps=[
+    ("preprocessor", preprocessor),
+    ("classifier", LogisticRegression(max_iter=1000))
+])
+
+# 9. 모델 학습
+model.fit(X_train, y_train)
+
+# 10. 학습 결과 확인
 print("전체 데이터:", len(df))
 print("학습 데이터:", len(X_train))
 print("테스트 데이터:", len(X_test))
 
-print("\n[학습 데이터 진단 분포]")
-print(y_train.value_counts(normalize=True))
-
-print("\n[테스트 데이터 진단 분포]")
-print(y_test.value_counts(normalize=True))
-
-print("\n데이터 분할 완료!")
+print("\n모델 학습 완료!")
+print("사용 알고리즘: Logistic Regression")
+print("학습에 사용된 데이터:", len(X_train))
